@@ -1,0 +1,48 @@
+name: Publish Staged Release
+
+on:
+  push:
+    branches:
+      - "stage/v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout staged artifacts
+        uses: actions/checkout@v4
+
+      - name: Publish GitHub Release and clean up stage branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="${GITHUB_REF_NAME}"
+          TAG="${BRANCH#stage/}"
+          if [ ! -d "staged" ]; then
+            echo "No staged/ directory found"
+            exit 1
+          fi
+          NOTES_ARGS=()
+          if [ -f "staged/notes.md" ]; then
+            NOTES_ARGS=(--notes-file "staged/notes.md")
+          else
+            NOTES_ARGS=(--notes "나의 바둑 선생님 ${TAG}")
+          fi
+
+          FILES=()
+          for f in staged/*; do
+            base="$(basename "$f")"
+            [ "$base" = "notes.md" ] && continue
+            FILES+=("$f")
+          done
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+          else
+            gh release create "$TAG" "${FILES[@]}" --title "나의 바둑 선생님 ${TAG}" "${NOTES_ARGS[@]}" --latest
+          fi
+
+          git push origin --delete "$BRANCH" || true
