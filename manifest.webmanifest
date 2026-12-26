@@ -1,0 +1,20 @@
+{
+  "name": "나의 바둑 선생님",
+  "short_name": "바둑 선생님",
+  "description": "규칙·포석·정석·사활·해설 기보·AI 대국을 오프라인으로 배우는 바둑 스튜디오",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2b2926",
+  "theme_color": "#1b1a18",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
